@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title> Sanchit project</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f9;
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-strong: #ffffff;
+      --ink: #162033;
+      --muted: #637083;
+      --line: #d7e0eb;
+      --blue: #2367d1;
+      --blue-dark: #174ea6;
+      --teal: #0f8f7a;
+      --green: #16875d;
+      --amber: #b7791f;
+      --red: #b42318;
+      --shadow: 0 18px 46px rgba(28, 43, 70, 0.12);
+      --soft-shadow: 0 10px 24px rgba(28, 43, 70, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(120deg, rgba(35, 103, 209, 0.12), transparent 34%),
+        linear-gradient(300deg, rgba(15, 143, 122, 0.12), transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(90deg, rgba(22, 32, 51, 0.035) 0 1px, transparent 1px 64px),
+        repeating-linear-gradient(0deg, rgba(22, 32, 51, 0.025) 0 1px, transparent 1px 64px);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.2));
+      animation: gridDrift 18s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(64px, 64px, 0); }
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scan {
+      from { transform: translateX(-55%); }
+      to { transform: translateX(155%); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.72; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .shell {
+      position: relative;
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+      animation: riseIn 420ms ease both;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(27px, 4vw, 42px);
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .subtle {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .live-chip {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.76);
+      color: #344054;
+      font-size: 13px;
+      font-weight: 750;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--teal);
+      box-shadow: 0 0 0 4px rgba(15, 143, 122, 0.13);
+      animation: pulse 1.7s ease-in-out infinite;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid rgba(215, 224, 235, 0.95);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      animation: riseIn 520ms ease both;
+    }
+
+    .panel:nth-child(2) {
+      animation-delay: 70ms;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--teal), #d9902f);
+      opacity: 0.85;
+    }
+
+    .panel-inner {
+      position: relative;
+      padding: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #344054;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input[type="url"],
+    input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    }
+
+    input[type="url"]:focus,
+    input[type="text"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(35, 103, 209, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .checks {
+      display: grid;
+      gap: 10px;
+      margin: 4px 0 16px;
+    }
+
+    .check {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: #344054;
+      font-size: 14px;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .check input {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      accent-color: var(--blue);
+      flex: 0 0 auto;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button,
+    .button {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      min-height: 40px;
+      padding: 9px 14px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 130ms ease, background 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
+    }
+
+    button:hover:not(:disabled),
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.62;
+      transform: none;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(35, 103, 209, 0.22);
+    }
+
+    .primary:hover:not(:disabled) {
+      background: var(--blue-dark);
+    }
+
+    .secondary {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .secondary:hover:not(:disabled),
+    .button.secondary:hover {
+      border-color: #aab6c8;
+      background: #f8fafc;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #edf2f7;
+      color: #475467;
+      min-width: 82px;
+      justify-content: center;
+    }
+
+    .pill.running,
+    .pill.queued {
+      background: #e9f2ff;
+      color: var(--blue-dark);
+    }
+
+    .pill.done {
+      background: #e7f7f3;
+      color: var(--teal);
+    }
+
+    .pill.error {
+      background: #fff0ed;
+      color: var(--red);
+    }
+
+    .progress-shell {
+      margin: 4px 0 15px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #475467;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e7edf5;
+      border: 1px solid #d5deea;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      transition: width 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      transform: translateX(-55%);
+      animation: scan 1.4s linear infinite;
+    }
+
+    body:not(.busy) .progress-fill::after {
+      animation-play-state: paused;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 8px 12px;
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .meta dt {
+      margin: 0;
+      font-weight: 800;
+      color: #475467;
+    }
+
+    .meta dd {
+      margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    pre {
+      width: 100%;
+      height: 380px;
+      margin: 0;
+      overflow: auto;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      background: #111827;
+      color: #d1fae5;
+      padding: 13px;
+      font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    .tool-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tool-line {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .tool-line strong {
+      color: #475467;
+    }
+
+    .mono {
+      font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .mini-log {
+      max-height: 132px;
+      font-size: 12px;
+      color: #475467;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .downloads {
+      margin-top: 18px;
+      animation-delay: 140ms;
+    }
+
+    .download-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 0;
+      border-top: 1px solid var(--line);
+      animation: riseIn 260ms ease both;
+    }
+
+    .download-name {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .download-size {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .notice {
+      margin-top: 14px;
+      border-left: 3px solid var(--amber);
+      background: #fffbeb;
+      color: #7a4b10;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .error-text {
+      color: var(--red);
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    @media (max-width: 880px) {
+      .shell {
+        width: min(100% - 22px, 680px);
+        padding: 18px 0;
+      }
+
+      header {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .header-actions {
+        justify-content: start;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      pre {
+        height: 310px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1> Sanchit kumar - project </h1>
+        <p class="subtle">Paste a media URL, choose an output file, and keep the job moving in one local window.</p>
+      </div>
+      <div class="header-actions">
+        <span class="live-chip"><span class="dot"></span><span id="liveLabel">Ready</span></span>
+        <button class="secondary" id="refreshDownloads" type="button">Refresh Files</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="stack">
+        <form class="panel" id="downloadForm">
+          <div class="panel-inner">
+            <p class="section-title">New Download</p>
+
+            <div class="field">
+              <label for="url">Media URL</label>
+              <input id="url" name="url" type="url" required autocomplete="off" placeholder="https://example.com/video/360p.m3u8">
+            </div>
+
+            <div class="field">
+              <label for="output">Output file</label>
+              <input id="output" name="output" type="text" autocomplete="off" placeholder="full_video.ts">
+            </div>
+
+            <div class="checks">
+              <label class="check">
+                <input id="autoPlaylist" name="autoPlaylist" type="checkbox" checked>
+                <span>Try sibling playlist for numbered .ts segment URLs</span>
+              </label>
+              <label class="check">
+                <input id="ffmpeg" name="ffmpeg" type="checkbox">
+                <span>Remux to MP4 with FFmpeg</span>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button class="primary" id="startButton" type="submit">Start Download</button>
+              <button class="secondary" id="clearLog" type="button">Clear Log</button>
+            </div>
+
+            <div class="notice">Accessible media only. DRM-protected streams are not supported.</div>
+            <div class="error-text" id="formError"></div>
+          </div>
+        </form>
+
+        <section class="panel tool-card">
+          <div class="panel-inner">
+            <div class="status-line">
+              <p class="section-title">FFmpeg</p>
+              <span class="pill" id="ffmpegPill">checking</span>
+            </div>
+            <div class="tool-grid">
+              <div class="tool-line">
+                <strong>Version</strong>
+                <span id="ffmpegVersion">-</span>
+              </div>
+              <div class="tool-line">
+                <strong>Path</strong>
+                <span class="mono" id="ffmpegPath">-</span>
+              </div>
+            </div>
+            <div class="actions" style="margin-top: 12px;">
+              <button class="secondary" id="installFfmpeg" type="button">Install FFmpeg</button>
+              <button class="secondary" id="checkFfmpeg" type="button">Check Again</button>
+            </div>
+            <div class="mini-log" id="ffmpegLog">Waiting for status...</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-inner">
+          <div class="status-line">
+            <p class="section-title">Job Status</p>
+            <span class="pill" id="statusPill">idle</span>
+          </div>
+
+          <div class="progress-shell">
+            <div class="progress-top">
+              <span id="stageText">Idle</span>
+              <span id="progressText">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <dl class="meta">
+            <dt>Job</dt>
+            <dd id="jobId">-</dd>
+            <dt>Output</dt>
+            <dd id="jobOutput">-</dd>
+            <dt>Size</dt>
+            <dd id="jobSize">-</dd>
+            <dt>Resolved URL</dt>
+            <dd id="resolvedUrl">-</dd>
+          </dl>
+
+          <div class="actions" id="doneActions" hidden>
+            <a class="button primary" id="downloadLink" href="#">Download File</a>
+          </div>
+
+          <pre id="logBox">Ready.</pre>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel downloads">
+      <div class="panel-inner">
+        <p class="section-title">Downloaded Files</p>
+        <div id="downloadsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("downloadForm");
+    const startButton = document.getElementById("startButton");
+    const clearLog = document.getElementById("clearLog");
+    const refreshDownloads = document.getElementById("refreshDownloads");
+    const formError = document.getElementById("formError");
+    const statusPill = document.getElementById("statusPill");
+    const jobId = document.getElementById("jobId");
+    const jobOutput = document.getElementById("jobOutput");
+    const jobSize = document.getElementById("jobSize");
+    const resolvedUrl = document.getElementById("resolvedUrl");
+    const logBox = document.getElementById("logBox");
+    const doneActions = document.getElementById("doneActions");
+    const downloadLink = document.getElementById("downloadLink");
+    const downloadsList = document.getElementById("downloadsList");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const stageText = document.getElementById("stageText");
+    const liveLabel = document.getElementById("liveLabel");
+    const ffmpeg = document.getElementById("ffmpeg");
+    const output = document.getElementById("output");
+    const ffmpegPill = document.getElementById("ffmpegPill");
+    const ffmpegVersion = document.getElementById("ffmpegVersion");
+    const ffmpegPath = document.getElementById("ffmpegPath");
+    const ffmpegLog = document.getElementById("ffmpegLog");
+    const installFfmpeg = document.getElementById("installFfmpeg");
+    const checkFfmpeg = document.getElementById("checkFfmpeg");
+
+    let activeJobId = "";
+    let pollTimer = 0;
+    let ffmpegTimer = 0;
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 B";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      let value = bytes;
+      let unitIndex = 0;
+
+      while (value >= 1024 && unitIndex < units.length - 1) {
+        value /= 1024;
+        unitIndex += 1;
+      }
+
+      return `${value.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+    }
+
+    function setStatus(status) {
+      const current = status || "idle";
+      statusPill.textContent = current;
+      statusPill.className = `pill ${current}`;
+      startButton.disabled = current === "running" || current === "queued";
+      document.body.classList.toggle("busy", current === "running" || current === "queued");
+      liveLabel.textContent = current === "running" ? "Downloading" : current === "queued" ? "Queued" : "Ready";
+    }
+
+    function setProgress(value, detail) {
+      const progress = Math.max(0, Math.min(100, Number(value || 0)));
+      progressFill.style.width = `${progress}%`;
+      progressText.textContent = `${progress.toFixed(progress === 100 ? 0 : 1)}%`;
+      stageText.textContent = detail || "Idle";
+    }
+
+    function renderJob(job) {
+      setStatus(job.status || "idle");
+      setProgress(job.progress || 0, job.detail || job.stage || "Idle");
+      jobId.textContent = job.id || "-";
+      jobOutput.textContent = job.output_name || "-";
+      jobSize.textContent = formatBytes(job.size || 0);
+      resolvedUrl.textContent = job.resolved_url || "-";
+      logBox.textContent = job.logs && job.logs.length ? job.logs.join("\n") : "Ready.";
+      logBox.scrollTop = logBox.scrollHeight;
+
+      if (job.status === "done" && job.download_url) {
+        doneActions.hidden = false;
+        downloadLink.href = job.download_url;
+      } else {
+        doneActions.hidden = true;
+      }
+
+      if (job.status === "error") {
+        formError.textContent = job.error || "Download failed.";
+      }
+    }
+
+    async function pollJob() {
+      if (!activeJobId) return;
+
+      const response = await fetch(`/api/jobs/${activeJobId}`);
+      const job = await response.json();
+      renderJob(job);
+
+      if (job.status === "done" || job.status === "error") {
+        window.clearInterval(pollTimer);
+        pollTimer = 0;
+        await loadDownloads();
+      }
+    }
+
+    async function loadDownloads() {
+      const response = await fetch("/api/downloads");
+      const data = await response.json();
+      const downloads = data.downloads || [];
+
+      if (!downloads.length) {
+        downloadsList.innerHTML = '<p class="subtle">No completed files yet.</p>';
+        return;
+      }
+
+      downloadsList.innerHTML = downloads.map((item) => `
+        <div class="download-row">
+          <div>
+            <p class="download-name">${escapeHtml(item.name)}</p>
+            <p class="download-size">${formatBytes(item.size)}</p>
+          </div>
+          <a class="button secondary" href="${item.url}">Save</a>
+        </div>
+      `).join("");
+    }
+
+    function renderFfmpegStatus(data) {
+      const install = data.install || {};
+
+      if (data.installed) {
+        ffmpegPill.textContent = "ready";
+        ffmpegPill.className = "pill done";
+        ffmpegVersion.textContent = data.version || "Installed";
+        ffmpegPath.textContent = data.path || "-";
+      } else if (install.status === "running") {
+        ffmpegPill.textContent = "installing";
+        ffmpegPill.className = "pill running";
+        ffmpegVersion.textContent = "-";
+        ffmpegPath.textContent = "-";
+      } else {
+        ffmpegPill.textContent = "missing";
+        ffmpegPill.className = "pill error";
+        ffmpegVersion.textContent = "-";
+        ffmpegPath.textContent = data.installer_available ? "Portable install available" : "Installer unavailable";
+      }
+
+      installFfmpeg.disabled = !data.installer_available || install.status === "running" || data.installed;
+      ffmpegLog.textContent = install.logs && install.logs.length ? install.logs.join("\n") : "No FFmpeg install activity yet.";
+      ffmpegLog.scrollTop = ffmpegLog.scrollHeight;
+
+      if (install.status === "running" && !ffmpegTimer) {
+        ffmpegTimer = window.setInterval(loadFfmpegStatus, 1400);
+      }
+
+      if (install.status !== "running" && ffmpegTimer) {
+        window.clearInterval(ffmpegTimer);
+        ffmpegTimer = 0;
+      }
+    }
+
+    async function loadFfmpegStatus() {
+      try {
+        const response = await fetch("/api/ffmpeg");
+
+        if (!response.ok) {
+          throw new Error("FFmpeg API is not active yet.");
+        }
+
+        renderFfmpegStatus(await response.json());
+      } catch (error) {
+        ffmpegPill.textContent = "restart";
+        ffmpegPill.className = "pill error";
+        ffmpegVersion.textContent = "-";
+        ffmpegPath.textContent = "Restart the backend to enable this panel";
+        ffmpegLog.textContent = error.message;
+        installFfmpeg.disabled = true;
+      }
+    }
+
+    async function installFfmpegNow() {
+      installFfmpeg.disabled = true;
+      ffmpegPill.textContent = "installing";
+      ffmpegPill.className = "pill running";
+      ffmpegLog.textContent = "Starting installer...";
+
+      try {
+        const response = await fetch("/api/ffmpeg/install", {method: "POST"});
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || "Could not start FFmpeg installer.");
+        }
+
+        renderFfmpegStatus(await response.json());
+      } catch (error) {
+        ffmpegPill.textContent = "error";
+        ffmpegPill.className = "pill error";
+        ffmpegLog.textContent = error.message;
+        installFfmpeg.disabled = false;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    ffmpeg.addEventListener("change", () => {
+      if (ffmpeg.checked && !output.value.trim()) {
+        output.placeholder = "full_video.mp4";
+      } else if (!ffmpeg.checked) {
+        output.placeholder = "full_video.ts";
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      formError.textContent = "";
+      doneActions.hidden = true;
+      setStatus("queued");
+      setProgress(1, "Preparing");
+      logBox.textContent = "Starting...";
+
+      const payload = {
+        url: document.getElementById("url").value.trim(),
+        output: output.value.trim(),
+        auto_playlist: document.getElementById("autoPlaylist").checked,
+        ffmpeg: ffmpeg.checked
+      };
+
+      try {
+        const response = await fetch("/api/download", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Could not start download.");
+        }
+
+        activeJobId = data.id;
+        renderJob(data);
+
+        if (pollTimer) {
+          window.clearInterval(pollTimer);
+        }
+
+        pollTimer = window.setInterval(pollJob, 750);
+        await pollJob();
+      } catch (error) {
+        setStatus("error");
+        setProgress(0, "Error");
+        formError.textContent = error.message;
+      }
+    });
+
+    clearLog.addEventListener("click", () => {
+      logBox.textContent = "Ready.";
+      formError.textContent = "";
+    });
+
+    refreshDownloads.addEventListener("click", loadDownloads);
+    installFfmpeg.addEventListener("click", installFfmpegNow);
+    checkFfmpeg.addEventListener("click", loadFfmpegStatus);
+
+    setProgress(0, "Idle");
+    loadDownloads();
+    loadFfmpegStatus();
+  </script>
+</body>
+</html>

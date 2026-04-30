@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local app output
+downloads/
+segments/
+hls_*/
+segments_test/
+
+# Downloaded media
+*.ts
+*.mp4
+*.m4v
+*.mov
+*.mkv
+*.avi
+*.webm
+
+# Portable FFmpeg install and installer cache
+tools/
+
+# Logs and local runtime noise
+*.log
+server.startup.err.log
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
