@@ -1,4 +1,4 @@
-# HLS Downloader
+﻿# HLS Downloader
 
 A small local web app for downloading directly accessible HLS `.m3u8` playlists and `.ts` media files. It includes a Python backend, an animated HTML front page, progress logs, sibling-playlist detection for numbered segment URLs, and optional FFmpeg remuxing to MP4.
 
@@ -90,10 +90,18 @@ Recommended first commit:
 
 ```powershell
 git init
-git add .gitignore .gitattributes README.md requirements.txt run_windows.bat download_video.py install_ffmpeg.py server.py index.html
+git add .gitignore .gitattributes .vercelignore README.md requirements.txt run_windows.bat vercel.json app.py download_video.py install_ffmpeg.py server.py index.html
 git commit -m "Initial HLS downloader app"
 ```
 
+
+## Vercel Build Fix
+
+Vercel requires a Python entrypoint named `app` or `handler`. This repo includes `app.py`, which exposes `handler` from the local backend so Vercel can build the project.
+
+The Vercel config is intentionally minimal: it routes requests to `app.py` and leaves large files excluded through `.vercelignore`. Vercel can host the front page and lightweight routes, but long video downloads and local file storage are still better run locally with `python server.py`.
 ## Deployment Note
 
 This is designed as a local desktop web app. Long video downloads and local file storage do not fit most serverless hosts. For a public hosted app, use a normal server or VPS with persistent storage and clear authorization rules for the media being downloaded.
+
+

@@ -1,0 +1,15 @@
+﻿downloads/
+tools/
+hls_*/
+segments/
+segments_test/
+__pycache__/
+*.ts
+*.mp4
+*.m4v
+*.mov
+*.mkv
+*.avi
+*.webm
+*.log
+server.startup.err.log
